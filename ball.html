@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fun Jump Ball</title>
+
+<style>
+body {
+  margin: 0;
+  overflow: hidden;
+  background: linear-gradient(to top, #87CEEB, #ffffff);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100vh;
+  flex-direction: column;
+}
+
+/* Ground */
+.ground {
+  position: absolute;
+  bottom: 0;
+  width: 100%;
+  height: 100px;
+  background: #4CAF50;
+  border-top: 4px solid black;
+}
+
+/* Ball (Center) */
+.ball {
+  width: 70px;
+  height: 70px;
+  background: red;
+  border-radius: 50%;
+  position: absolute;
+  bottom: 100px;
+  border: 4px solid black;
+}
+
+/* Fun Text */
+.text {
+  position: absolute;
+  font-size: 30px;
+  font-weight: bold;
+  color: purple;
+  animation: pop 0.8s ease forwards;
+}
+
+@keyframes pop {
+  0% { transform: translateY(0); opacity: 1; }
+  100% { transform: translateY(-60px); opacity: 0; }
+}
+</style>
+</head>
+
+<body>
+
+<div class="ball" id="ball"></div>
+<div class="ground"></div>
+
+<script>
+const ball = document.getElementById("ball");
+
+let velocity = 0;
+let gravity = -0.8;
+let isJumping = false;
+let position = 100;
+
+const words = ["OOHOO!", "WOW!", "YAY!", "SUPER!", "NICE!"];
+
+function gameLoop() {
+
+  velocity += gravity;
+  position += velocity;
+
+  if (position <= 100) {
+    position = 100;
+    velocity = 0;
+    isJumping = false;
+  }
+
+  ball.style.bottom = position + "px";
+
+  requestAnimationFrame(gameLoop);
+}
+
+function showText() {
+  const text = document.createElement("div");
+  text.className = "text";
+  text.innerText = words[Math.floor(Math.random() * words.length)];
+
+  text.style.left = ball.offsetLeft + "px";
+  text.style.bottom = (position + 80) + "px";
+
+  document.body.appendChild(text);
+
+  setTimeout(() => {
+    text.remove();
+  }, 800);
+}
+
+function jump() {
+  if (!isJumping) {
+    velocity = 15;
+    isJumping = true;
+    showText();
+  }
+}
+
+/* Laptop - Space key */
+document.addEventListener("keydown", function(e) {
+  if (e.code === "Space") {
+    jump();
+  }
+});
+
+/* Mobile - Touch */
+ball.addEventListener("touchstart", function() {
+  jump();
+});
+
+gameLoop();
+</script>
+
+</body>
+</html>
